@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --blue: #007aff;
+      --purple: #5856d6;
+      --green: #148d3b;
+      --green-soft: #e8f7ed;
+      --amber: #b36b00;
+      --amber-soft: #fff4e0;
+      --red: #c3342a;
+      --red-soft: #fde9e7;
+      --ink: #1d1d1f;
+      --ink-soft: #515154;
+      --muted: #86868b;
+      --line: #e8e8ec;
+      --line-soft: #f0f0f2;
+      --bg-soft: #fafafb;
+    }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      color: var(--ink);
+      background: #fff;
+    }
+    body {
+      width: 440px;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .view { display: block; }
+    .view.hidden { display: none; }
+
+    /* ---------- Header ---------- */
+    .header {
+      position: relative;
+      padding: 14px 16px 12px;
+      background:
+        radial-gradient(120% 100% at 0% 0%, rgba(0, 122, 255, 0.10), transparent 55%),
+        radial-gradient(120% 100% at 100% 0%, rgba(88, 86, 214, 0.10), transparent 55%),
+        #fff;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .header-row { display: flex; align-items: center; gap: 11px; }
+    .glyph {
+      width: 30px; height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      box-shadow: 0 4px 12px rgba(88, 86, 214, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 13px;
+      letter-spacing: 0.2px; flex-shrink: 0;
+    }
+    .brand-text { flex: 1; line-height: 1.15; min-width: 0; }
+    .brand-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; color: var(--ink); }
+    .brand-tag { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .icon-btn {
+      background: none; border: none; cursor: pointer;
+      padding: 6px 8px; color: var(--muted);
+      font-size: 15px; border-radius: 7px; line-height: 1;
+      transition: background 0.12s, color 0.12s;
+    }
+    .icon-btn:hover { background: rgba(0, 0, 0, 0.05); color: var(--ink); }
+
+    /* ---------- Main body ---------- */
+    .body { padding: 12px 16px 14px; }
+
+    .preview-label {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 0.4px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 4px;
+    }
+    .preview-title {
+      font-size: 12px; font-weight: 600; line-height: 1.35;
+      color: var(--ink-soft); margin-bottom: 10px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; min-height: 16px;
+    }
+    .preview-title.empty { color: var(--muted); font-weight: 500; font-style: italic; }
+
+    textarea#query {
+      width: 100%;
+      min-height: 68px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px; line-height: 1.4;
+      outline: none; resize: vertical;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    textarea#query:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.14);
+    }
+
+    .button-row { display: flex; gap: 8px; margin-top: 10px; }
+
+    button.primary, button.secondary {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    button.primary {
+      background: linear-gradient(180deg, #2a2a2c, #141416);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    button.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+    button.primary:active { transform: translateY(0); opacity: 0.92; }
+    button.primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+    button.primary .sparkle {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: linear-gradient(135deg, #4aa3ff, #8b6bff);
+      box-shadow: 0 0 8px rgba(139, 107, 255, 0.8);
+    }
+    button.secondary {
+      background: var(--bg-soft); color: var(--ink-soft);
+      border: 1px solid var(--line);
+    }
+    button.secondary:hover { background: #f2f2f4; color: var(--ink); }
+    button.secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .status {
+      margin-top: 8px;
+      font-size: 11px; color: var(--muted);
+      text-align: center; line-height: 1.4; min-height: 14px;
+    }
+    .status.ok { color: var(--green); }
+    .status.err { color: var(--red); }
+    .status a { color: var(--blue); text-decoration: none; cursor: pointer; font-weight: 500; }
+    .status a:hover { text-decoration: underline; }
+
+    /* ---------- Reasoning log ---------- */
+    .log-wrap {
+      margin-top: 12px;
+      border-top: 1px solid var(--line-soft);
+      padding-top: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      display: none;
+    }
+    .log-wrap.active { display: block; }
+
+    .iter-header {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.5px; text-transform: uppercase;
+      color: var(--purple);
+      margin: 10px 0 6px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .iter-header::before {
+      content: ''; display: inline-block;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--purple);
+    }
+    .iter-header:first-child { margin-top: 0; }
+
+    .card {
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      border-left: 3px solid transparent;
+      background: var(--bg-soft);
+    }
+    .card-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.4px;
+      margin-bottom: 2px;
+      opacity: 0.75;
+    }
+    .card-body { color: var(--ink); word-break: break-word; }
+    .card code, .card pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      background: #f2f2f4;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--ink-soft);
+    }
+    .card pre {
+      display: block; padding: 6px 8px; margin-top: 4px;
+      white-space: pre-wrap; word-break: break-word;
+      max-height: 140px; overflow-y: auto;
+    }
+
+    .card-thought { border-left-color: var(--muted); }
+    .card-thought .card-label { color: var(--muted); }
+
+    .card-tool-call { border-left-color: var(--blue); background: #eef5ff; }
+    .card-tool-call .card-label { color: var(--blue); }
+
+    .card-tool-result { border-left-color: var(--green); background: var(--green-soft); }
+    .card-tool-result .card-label { color: var(--green); }
+    .card-tool-result.error { border-left-color: var(--red); background: var(--red-soft); }
+    .card-tool-result.error .card-label { color: var(--red); }
+
+    .card-error { border-left-color: var(--red); background: var(--red-soft); }
+    .card-error .card-label { color: var(--red); }
+
+    .card-meta { border-left-color: var(--amber); background: var(--amber-soft); }
+    .card-meta .card-label { color: var(--amber); }
+
+    .card-toggle {
+      display: inline-block;
+      font-size: 10px; font-weight: 600;
+      color: var(--blue); cursor: pointer;
+      margin-left: 6px;
+      user-select: none;
+    }
+    .card-toggle:hover { text-decoration: underline; }
+    .collapsible-body { display: none; }
+    .collapsible-body.expanded { display: block; }
+
+    /* Final answer */
+    .final {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #eaf7ef, #e0f2ff);
+      border: 1px solid #b9e2c6;
+      display: none;
+    }
+    .final.active { display: block; }
+    .final-label {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.4px; text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 4px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .final-text {
+      font-size: 13px; line-height: 1.5; color: var(--ink);
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      padding: 8px 16px 10px;
+      border-top: 1px solid var(--line-soft);
+      background: var(--bg-soft);
+      font-size: 10.5px;
+      color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px;
+    }
+    .footer .meta { flex: 1; text-align: left; letter-spacing: 0.2px; }
+    .footer strong { color: var(--ink-soft); font-weight: 600; }
+    .footer button {
+      background: none; border: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 10.5px; font-weight: 500;
+      padding: 4px 8px; border-radius: 6px; cursor: pointer;
+      transition: all 0.12s;
+    }
+    .footer button:hover { background: #fff; color: var(--ink); border-color: var(--muted); }
+    .footer button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ---------- Settings view ---------- */
+    .settings-header-row { display: flex; align-items: center; gap: 8px; }
+    .settings-header-row .brand-text { text-align: left; }
+    .settings-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; }
+    .settings-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px; font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .field .hint {
+      font-size: 11px; color: var(--muted);
+      margin-bottom: 6px; line-height: 1.4;
+    }
+    .field .hint a { color: var(--blue); text-decoration: none; font-weight: 500; }
+    .field .hint a:hover { text-decoration: underline; }
+    .field .hint code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      background: #f2f2f4; padding: 1px 5px; border-radius: 4px;
+      color: var(--ink-soft);
+    }
+    input[type="text"], input[type="password"], input[type="number"] {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #fff;
+    }
+    input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.14); }
+  </style>
+</head>
+<body>
+  <!-- ============ Main view ============ -->
+  <div id="view-main" class="view">
+    <div class="header">
+      <div class="header-row">
+        <div class="glyph">PS</div>
+        <div class="brand-text">
+          <div class="brand-name">PageSleuth</div>
+          <div class="brand-tag">Page Research Agent</div>
+        </div>
+        <button class="icon-btn" id="btn-to-settings" title="Settings">&#9881;</button>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="preview-label">Current page</div>
+      <div class="preview-title empty" id="preview-title">Loading…</div>
+
+      <textarea id="query" placeholder="Ask something about this page — e.g. &quot;What's 20% of the largest dollar amount on this page?&quot;"></textarea>
+
+      <div class="button-row">
+        <button class="primary" id="btn-run">
+          <span class="sparkle"></span>
+          Run agent
+        </button>
+        <button class="secondary" id="btn-stop" disabled>Stop</button>
+      </div>
+
+      <div class="status" id="status"></div>
+
+      <div class="log-wrap" id="log-wrap">
+        <div id="log"></div>
+        <div class="final" id="final">
+          <div class="final-label"><span>★</span><span>Final answer</span></div>
+          <div class="final-text" id="final-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span class="meta" id="footer-meta">Powered by <strong>Google Gemini</strong></span>
+      <button id="btn-copy-logs" disabled>Copy logs</button>
+    </div>
+  </div>
+
+  <!-- ============ Settings view ============ -->
+  <div id="view-settings" class="view hidden">
+    <div class="header">
+      <div class="settings-header-row">
+        <button class="icon-btn" id="btn-to-main" title="Back">&larr;</button>
+        <div class="brand-text">
+          <div class="settings-title">Settings</div>
+          <div class="settings-sub">Configure your Gemini connection</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="field">
+        <label for="api-key">Gemini API Key</label>
+        <div class="hint"><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Get a free key →</a> Stored in <code>chrome.storage.local</code>.</div>
+        <input type="password" id="api-key" placeholder="AIza…" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="model">Model</label>
+        <div class="hint">Default: <code>gemini-3.1-pro-preview</code>. Use <code>gemini-3.1-flash-lite-preview</code> for speed.</div>
+        <input type="text" id="model" placeholder="gemini-3.1-pro-preview" />
+      </div>
+
+      <div class="field">
+        <label for="max-iter">Max iterations</label>
+        <div class="hint">Safety cap on how many tool-calling turns the agent can take. Default <code>8</code>.</div>
+        <input type="number" id="max-iter" placeholder="8" min="2" max="20" />
+      </div>
+
+      <button class="primary" id="btn-save">Save</button>
+      <div class="status" id="save-status"></div>
+    </div>
+  </div>
+
+  <script src="scripts/popup.js"></script>
+</body>
+</html>
