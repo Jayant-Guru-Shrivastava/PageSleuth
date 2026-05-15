@@ -82,3 +82,6 @@ pagesleuth/
 - **Output format is plain JSON via prompt**, not Gemini's native function-calling API. That's deliberate: the course wants *you* to implement the loop.
 - **Fenced JSON** (` ```json … ``` `) from Gemini is stripped in `parseAgentResponse` before `JSON.parse`. This is the single most common failure mode of JSON-only agents.
 - **`calculate` never uses `eval`/`Function`.** MV3 CSP blocks them in the service worker anyway — the shunting-yard evaluator in `lib/tools.js` is the safe path.
+
+## Note for demo
+This README was extended by SlideAgent's PR-Drafter sibling — a small showcase of MCP-driven git workflows.
